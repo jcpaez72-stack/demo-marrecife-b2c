@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#06403a">
+<title>Marrecife · Pide por WhatsApp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --sea:#06403a; --wa-head:#075E54; --wa-bg:#ECE5DD;
+    --cream:#F6EEDD; --gold:#D9A441;
+    --in:#fff; --out:#DCF8C6; --txt:#1F2C34; --meta:#667781; --accent:#008069;
+    --ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --pad: clamp(16px,5vw,28px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:"Plus Jakarta Sans",sans-serif;background:#0c100f;color:var(--txt);
+    overflow-x:hidden;min-height:100vh;min-height:100dvh}
+  .app{position:relative;width:100%;max-width:480px;margin:0 auto;
+    height:100vh;height:100dvh;overflow:hidden;background:var(--wa-bg);box-shadow:0 0 50px rgba(0,0,0,.4)}
+  .screen{position:absolute;inset:0}
+
+  #splash{z-index:40;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:radial-gradient(130% 80% at 50% -8%,#0c5a4e 0%,var(--sea) 55%,#04322d 100%);
+    color:var(--cream);transition:opacity .45s,transform .45s}
+  #splash.hide{opacity:0;transform:translateY(-10px);pointer-events:none}
+  .s-inner{min-height:100%;display:flex;flex-direction:column;justify-content:center;
+    padding:calc(env(safe-area-inset-top) + clamp(40px,8vh,64px)) var(--pad) calc(env(safe-area-inset-bottom) + 24px)}
+  .partner{text-align:center;font-size:clamp(9px,2.6vw,11px);letter-spacing:.2em;
+    color:rgba(246,238,221,.45);text-transform:uppercase;margin-bottom:auto;padding-bottom:14px}
+  .mark{font-size:clamp(40px,11vw,52px);text-align:center;line-height:1}
+  .brand{font-family:"Fraunces",serif;font-weight:600;font-size:clamp(38px,12vw,56px);line-height:1;
+    text-align:center;letter-spacing:-.01em;margin-top:2px}
+  .brand .acc{color:var(--gold)}
+  .tagline{text-align:center;font-size:clamp(13px,3.6vw,15px);color:rgba(246,238,221,.84);
+    margin:clamp(10px,3vw,14px) 0 3px;line-height:1.5}
+  .sub{text-align:center;font-size:clamp(11px,3vw,12px);color:rgba(246,238,221,.5);
+    margin-bottom:clamp(16px,4vw,22px);letter-spacing:.02em}
+  .chips{display:flex;flex-direction:column;gap:clamp(7px,2vw,9px);margin-bottom:clamp(16px,4vw,22px)}
+  .chip{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.06);
+    border:1px solid rgba(246,238,221,.12);border-radius:14px;padding:clamp(9px,2.6vw,12px) 14px}
+  .chip .ic{font-size:clamp(17px,5vw,20px);width:26px;text-align:center;flex:0 0 26px}
+  .chip b{display:block;font-size:clamp(12.5px,3.4vw,13.5px);font-weight:600;color:var(--cream)}
+  .chip span{font-size:clamp(10.5px,3vw,11.5px);color:rgba(246,238,221,.62);line-height:1.35}
+  .loc-q{text-align:center;font-size:clamp(11px,3vw,12px);color:rgba(246,238,221,.6);margin-bottom:10px}
+  .locs{display:flex;gap:10px;margin-bottom:clamp(16px,4vw,22px)}
+  .loc{flex:1;background:rgba(255,255,255,.05);border:1.5px solid rgba(246,238,221,.16);
+    border-radius:14px;padding:12px 10px;cursor:pointer;text-align:center;transition:.15s}
+  .loc.sel{border-color:var(--gold);background:rgba(217,164,65,.14)}
+  .loc b{display:block;font-size:clamp(12px,3.3vw,13px);font-weight:600;color:var(--cream)}
+  .loc span{font-size:clamp(10px,2.8vw,10.5px);color:rgba(246,238,221,.6)}
+  .start{width:100%;background:var(--gold);color:#3a2806;border:none;border-radius:15px;
+    padding:clamp(14px,4vw,17px);font-family:inherit;font-size:clamp(15px,4.2vw,16px);font-weight:700;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;transition:transform .12s}
+  .start:active{transform:scale(.98)}
+  .credit{text-align:center;font-size:clamp(9.5px,2.6vw,10.5px);color:rgba(246,238,221,.38);margin-top:14px}
+
+  #chat{z-index:10;display:flex;flex-direction:column;font-family:var(--ui)}
+  .head{flex:0 0 auto;background:var(--wa-head);color:#fff;display:flex;align-items:center;gap:11px;
+    padding:11px 13px;padding-top:calc(env(safe-area-inset-top) + 11px)}
+  .av{width:38px;height:38px;border-radius:50%;background:#0F7A6B;display:flex;align-items:center;
+    justify-content:center;font-family:"Fraunces",serif;font-weight:600;font-size:18px;color:var(--cream);flex:0 0 38px}
+  .hname{font-size:clamp(15px,4vw,16px);font-weight:600;line-height:1.15;display:flex;align-items:center;gap:5px}
+  .hname .vf{color:#7fd0c2;font-size:13px}
+  .hsub{font-size:11.5px;color:#bfe0d8}
+  .hbtn{background:none;border:none;color:#cfe9e2;font-size:22px;cursor:pointer;padding:2px 4px;line-height:1}
+  .body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:13px 11px 14px;
+    display:flex;flex-direction:column;gap:8px;background:var(--wa-bg)}
+  .body::-webkit-scrollbar{width:0}
+  .day{align-self:center;background:#d8efd3;color:#43705f;font-size:11.5px;padding:4px 12px;border-radius:9px;margin-bottom:2px}
+  .msg{display:flex;max-width:86%;animation:pop .24s ease}
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .msg.out{align-self:flex-end}.msg.in{align-self:flex-start}
+  .bub{padding:8px 11px;border-radius:11px;font-size:clamp(14px,3.8vw,15px);line-height:1.45;color:var(--txt);
+    word-wrap:break-word;box-shadow:0 1px .5px rgba(0,0,0,.06)}
+  .in .bub{background:var(--in);border-top-left-radius:3px}
+  .out .bub{background:var(--out);border-top-right-radius:3px}
+  .sender{font-size:12px;font-weight:600;color:var(--wa-head);margin-bottom:2px;display:block}
+  .opts{display:flex;flex-direction:column;gap:6px;margin:2px 0 4px;align-self:stretch}
+  .opt{background:#fff;color:var(--accent);border:none;border-radius:10px;padding:11px;
+    font-size:clamp(14px,3.8vw,15px);font-weight:600;cursor:pointer;font-family:var(--ui);box-shadow:0 1px .5px rgba(0,0,0,.06)}
+  .opt:active{transform:scale(.985)}
+
+  /* voice note bubble */
+  .voice{display:flex;align-items:center;gap:10px;min-width:200px}
+  .vplay{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;display:flex;
+    align-items:center;justify-content:center;font-size:15px;flex:0 0 34px;cursor:pointer}
+  .vwave{flex:1;height:24px;display:flex;align-items:center;gap:2px;overflow:hidden}
+  .vwave i{flex:1;background:#9fc2b8;border-radius:2px;min-width:2px}
+  .vmeta{font-size:10.5px;color:#5b7b73;margin-top:3px;display:flex;align-items:center;gap:5px}
+  .vprog{height:100%;background:var(--accent);width:0;transition:width .1s linear}
+
+  .pill{align-self:center;font-size:clamp(11.5px,3.2vw,12.5px);padding:6px 13px;border-radius:10px;
+    display:flex;align-items:center;gap:7px;margin:2px 0;text-align:center}
+  .pill.stat{background:#fff;color:#43705f;box-shadow:0 1px .5px rgba(0,0,0,.06)}
+  .pill.ok{background:#cdeccf;color:#236b3f;font-weight:600}
+  .pill.alert{background:#ffeccb;color:#8a5a00;font-weight:700}
+  .pts,.track,.lvl{background:#fff;border-radius:12px;border-top-left-radius:3px;
+    padding:13px 14px;box-shadow:0 1px .5px rgba(0,0,0,.07);align-self:flex-start;width:min(310px,88%)}
+  .pts-top{display:flex;align-items:center;gap:8px;color:var(--wa-head);font-weight:700;font-size:13.5px}
+  .pts-num{font-family:"Fraunces",serif;font-size:30px;font-weight:600;color:var(--txt);margin:6px 0 4px}
+  .pts-lvl{font-size:12px;color:var(--gold);font-weight:700;margin-bottom:8px}
+  .pts-bar{height:9px;background:#ece9e1;border-radius:6px;overflow:hidden}
+  .pts-fill{height:100%;background:linear-gradient(90deg,var(--accent),#1fb588);width:0;transition:width 1s ease}
+  .pts-note{font-size:12px;color:var(--meta);margin-top:9px}
+  .track-h{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--wa-head);font-size:13.5px;margin-bottom:8px}
+  .tstep{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:13px;color:var(--meta)}
+  .tstep.on{color:var(--txt);font-weight:600}
+  .tdot{width:10px;height:10px;border-radius:50%;background:#d5d2c8;flex:0 0 10px}
+  .tstep.on .tdot{background:var(--accent)}
+  .lvl-h{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--wa-head);font-size:13.5px;margin-bottom:4px}
+  .lvl-big{font-family:"Fraunces",serif;font-size:22px;font-weight:600;color:var(--txt)}
+  .lvl-sub{font-size:12px;color:var(--meta);margin:2px 0 10px;line-height:1.4}
+  .lvl-promo{background:#fff6e3;border:1px solid #f0d79a;border-radius:11px;padding:11px;font-size:13px;line-height:1.45;color:#7a5300}
+  .lvl-promo b{color:#8a5a00}
+  .typing{align-self:flex-start;background:#fff;border-radius:11px;border-top-left-radius:3px;
+    padding:11px 13px;display:flex;gap:5px;box-shadow:0 1px .5px rgba(0,0,0,.06)}
+  .dot{width:7px;height:7px;border-radius:50%;background:#b3bcb5;animation:bl 1.3s infinite}
+  .dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+  @keyframes bl{0%,60%,100%{opacity:.35}30%{opacity:1}}
+
+  .ctx{flex:0 0 auto;background:#0a3d36;color:#cfeee6;border-top:1px solid rgba(255,255,255,.06)}
+  .ctx-bar{display:flex;align-items:center;gap:8px;padding:8px 14px;cursor:pointer;font-size:11.5px;
+    letter-spacing:.12em;text-transform:uppercase;color:#8fd0c4}
+  .ctx-bar .tog{margin-left:auto;font-size:15px}
+  .ctx-body{max-height:0;overflow:hidden;transition:max-height .3s ease}
+  .ctx.open .ctx-body{max-height:90px}
+  .ctx-in{padding:0 14px 11px;display:flex;align-items:center;gap:11px}
+  .ctx-step{font-family:"Fraunces",serif;font-size:21px;font-weight:600;color:var(--gold);flex:0 0 auto}
+  .ctx-tx b{display:block;font-size:13px;color:#eafaf5;font-weight:600}
+  .ctx-tx span{font-size:11px;color:#7fb8ac}
+
+  .composer{flex:0 0 auto;display:flex;align-items:center;gap:9px;padding:9px 11px;
+    padding-bottom:calc(env(safe-area-inset-bottom) + 9px);background:#f0f0f0}
+  .cin{flex:1;background:#fff;border-radius:20px;padding:10px 14px;font-size:13px;color:#9aa39d}
+  .cmic{width:40px;height:40px;border-radius:50%;background:var(--wa-head);color:#fff;display:flex;
+    align-items:center;justify-content:center;font-size:18px;flex:0 0 40px}
+
+  .sheet-wrap{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.45);
+    display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .3s}
+  .sheet-wrap.up{opacity:1;pointer-events:auto}
+  .sheet{width:100%;max-height:94%;display:flex;flex-direction:column;
+    background:#fff;border-radius:20px 20px 0 0;transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.8,.2,1);
+    overflow:hidden}
+  .sheet-wrap.up .sheet{transform:translateY(0)}
+  .sh-top{padding:14px var(--pad) 0;flex:0 0 auto}
+  .sh-scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px var(--pad) 10px;flex:1 1 auto}
+  .sh-foot{flex:0 0 auto;padding:12px var(--pad) calc(env(safe-area-inset-bottom) + 16px);border-top:1px solid #f0eee7;background:#fff}
+  .sh-grip{width:38px;height:4px;border-radius:3px;background:#d8d6cf;margin:0 auto 12px}
+  .sh-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--wa-head)}
+  .sh-h .x{margin-left:auto;background:none;border:none;font-size:20px;color:#9aa39d;cursor:pointer}
+  .sh-sub{font-size:11.5px;color:var(--meta);margin:3px 0 10px}
+  .cat{font-family:"Fraunces",serif;font-size:15px;font-weight:600;color:var(--wa-head);margin:14px 0 6px}
+  .cat:first-child{margin-top:2px}
+  .item{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid #f2f0e9}
+  .item .em{font-size:26px;flex:0 0 30px;text-align:center}
+  .item .info{flex:1;min-width:0}
+  .item .info b{display:block;font-size:13.5px;color:var(--txt);font-weight:600;line-height:1.2}
+  .item .info span{font-size:11.5px;color:var(--meta);display:block;line-height:1.3}
+  .item .pr{font-size:13px;color:var(--accent);font-weight:700;margin-top:2px}
+  .stepper{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+  .stepper button{width:30px;height:30px;border-radius:50%;border:1.5px solid #e0ded6;background:#fff;
+    color:var(--accent);font-size:18px;line-height:1;cursor:pointer;font-family:var(--ui);display:flex;align-items:center;justify-content:center}
+  .stepper button:active{transform:scale(.92)}
+  .stepper .q{min-width:16px;text-align:center;font-weight:700;font-size:14px}
+  .crow{display:flex;justify-content:space-between;gap:14px;padding:3px 0;font-size:13.5px;color:var(--txt)}
+  .crow.muted{color:var(--meta)}
+  .crow.tot{border-top:1px solid #f0eee7;margin-top:6px;padding-top:8px;font-weight:700;font-size:15px}
+  .flabel{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--meta);margin:13px 0 6px}
+  .ffield{border:1px solid #e7e5dd;border-radius:11px;padding:11px 13px;font-size:13.5px;color:var(--txt);background:#fdfdfb}
+  .pmeths{display:flex;gap:8px;margin-top:6px}
+  .pm{flex:1;border:1.5px solid #e7e5dd;border-radius:12px;padding:11px 6px;text-align:center;cursor:pointer;transition:.15s;background:#fff}
+  .pm.sel{border-color:var(--accent);background:#eef9f4}
+  .pm .em{font-size:22px}
+  .pm b{display:block;font-size:11.5px;color:var(--txt);margin-top:4px;font-weight:600}
+  .bigbtn{width:100%;background:var(--accent);color:#fff;border:none;border-radius:13px;
+    padding:15px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;
+    display:flex;align-items:center;justify-content:center;gap:8px}
+  .bigbtn:active{transform:scale(.985)}
+  .bigbtn:disabled{opacity:.45}
+  .note{font-size:10.5px;color:#9aa39d;text-align:center;margin-top:9px}
+  .gw-top{display:flex;align-items:center;gap:8px;background:#efeee9;border-radius:11px;
+    padding:8px 12px;font-size:11.5px;color:#7a786f;margin-bottom:16px}
+  .gw-brand{display:flex;align-items:center;justify-content:center;gap:9px;font-weight:700;font-size:18px;margin-bottom:4px}
+  .gw-amt{text-align:center;font-family:"Fraunces",serif;font-size:34px;font-weight:600;color:var(--txt);margin:6px 0 2px}
+  .gw-for{text-align:center;font-size:12px;color:var(--meta);margin-bottom:18px}
+  .qr{width:150px;height:150px;margin:0 auto 12px;border-radius:14px;padding:10px;background:#fff;border:1px solid #eee;
+    display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(7,1fr);gap:3px}
+  .qr i{background:var(--txt);border-radius:2px}
+  .qr i.o{background:transparent}
+  .gw-card{background:linear-gradient(135deg,#1e2a44,#0f1729);color:#fff;border-radius:14px;padding:16px;margin-bottom:16px}
+  .gw-card .n{font-size:16px;letter-spacing:.12em;margin:18px 0 8px}
+  .gw-card .b{display:flex;justify-content:space-between;font-size:11px;color:#aab}
+  .gw-otp{display:flex;gap:8px;justify-content:center;margin:14px 0}
+  .gw-otp i{width:42px;height:50px;border:1.5px solid #e0ded6;border-radius:11px;display:flex;
+    align-items:center;justify-content:center;font-size:22px;font-weight:700;color:var(--txt);font-style:normal}
+  .spin{width:30px;height:30px;border:3px solid #e3e1d8;border-top-color:var(--accent);border-radius:50%;
+    margin:18px auto;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .gw-wait{text-align:center;font-size:13px;color:var(--meta)}
+
+  #owner .sheet{background:linear-gradient(180deg,#0a574c,#06403a);color:var(--cream)}
+  #owner .sh-grip{background:rgba(246,238,221,.3)}
+  #owner .sh-scroll{padding-top:0}
+  #owner h3{font-family:"Fraunces",serif;font-weight:600;font-size:19px;margin:2px 0 3px;display:flex;align-items:center;gap:9px}
+  #owner .lead{font-size:12.5px;color:rgba(246,238,221,.66);margin:0 0 14px}
+  .od{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(246,238,221,.13);font-size:13.5px}
+  .od .l{color:rgba(246,238,221,.62)}.od .v{font-weight:600;text-align:right}.od .v.good{color:#8fe0b6}
+  .punch{background:rgba(217,164,65,.15);border:1px solid rgba(217,164,65,.4);border-radius:13px;
+    padding:13px;margin-top:15px;font-size:13.5px;line-height:1.5}
+  .punch b{color:var(--gold)}
+  .reset{width:100%;background:transparent;border:1.5px solid rgba(246,238,221,.3);color:var(--cream);
+    border-radius:13px;padding:13px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;
+    margin-top:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="screen" id="splash">
+    <div class="s-inner">
+      <div class="partner">WDB · 593IA &nbsp;|&nbsp; Jelou Platform</div>
+      <div class="mark">🦐</div>
+      <div class="brand">Marre<span class="acc">cife</span></div>
+      <div class="tagline">Pide tus mariscos por WhatsApp.<br>Directo con nosotros, como en casa.</div>
+      <div class="sub">F1 · Compra asistida 100% por WhatsApp · IA transaccional</div>
+      <div class="chips">
+        <div class="chip"><span class="ic">🎙️</span><div><b>Agente IA transaccional</b><span>Escucha tu nota de voz y recomienda</span></div></div>
+        <div class="chip"><span class="ic">🦐</span><div><b>Carta Jelou Shop</b><span>Catálogo en cascada dentro del chat</span></div></div>
+        <div class="chip"><span class="ic">💳</span><div><b>Pago in-chat</b><span>DeUna · Payphone · Datafast</span></div></div>
+        <div class="chip"><span class="ic">⭐</span><div><b>Club Marrecife</b><span>Puntos, niveles y promos de recompra</span></div></div>
+      </div>
+      <div class="loc-q">¿De qué local pides hoy?</div>
+      <div class="locs">
+        <div class="loc sel" data-loc="norte"><b>Las Cámaras</b><span>Norte de Gye</span></div>
+        <div class="loc" data-loc="costa"><b>Las Torres Piazza</b><span>Vía a la Costa</span></div>
+      </div>
+      <button class="start" id="startBtn">Iniciar demo <span>▶</span></button>
+      <div class="credit">Demo construido por WDB / 593IA sobre Jelou · datos y precios referenciales</div>
+    </div>
+  </div>
+
+  <div class="screen" id="chat" style="display:none">
+    <div class="head">
+      <button class="hbtn" aria-label="Atrás">‹</button>
+      <div class="av">M</div>
+      <div style="flex:1">
+        <div class="hname">Marrecife <span class="vf">✓</span></div>
+        <div class="hsub" id="hsub">en línea</div>
+      </div>
+      <button class="hbtn" id="resetTop" aria-label="Reiniciar">↻</button>
+    </div>
+    <div class="body" id="body"><div class="day">HOY</div></div>
+    <div class="ctx" id="ctx">
+      <div class="ctx-bar" id="ctxBar">⚡ Contexto Jelou <span class="tog" id="ctxTog">▾</span></div>
+      <div class="ctx-body"><div class="ctx-in"><div class="ctx-step" id="ctxNum">0</div>
+        <div class="ctx-tx"><b id="ctxTitle">Esperando inicio</b><span id="ctxSub">El motor está listo</span></div></div></div>
+    </div>
+    <div class="composer">
+      <div class="cin">Escribe un mensaje</div>
+      <div class="cmic">🎤</div>
+    </div>
+  </div>
+
+  <div class="sheet-wrap" id="flowSheet"><div class="sheet" id="flowSheetInner"></div></div>
+  <div class="sheet-wrap" id="paySheet"><div class="sheet" id="paySheetInner"></div></div>
+  <div class="sheet-wrap" id="owner"><div class="sheet">
+    <div class="sh-top"><div class="sh-grip"></div></div>
+    <div class="sh-scroll">
+      <h3>👨‍🍳 Lo que Marrecife se llevó</h3>
+      <p class="lead">La vista del dueño — la data que la app le ocultaba.</p>
+      <div id="ownerData"></div>
+      <div class="punch" id="ownerPunch"></div>
+      <button class="reset" id="resetBtn">↻ Reiniciar demo</button>
+    </div>
+  </div></div>
+
+</div>
+
+<script>
+(function(){
+  var locals={
+    norte:{name:"Las Cámaras",cust:"Kennedy Norte · Mz 12 Villa 8"},
+    costa:{name:"Las Torres Piazza",cust:"Urb. Belo Horizonte · Km 12 Vía a la Costa"}
+  };
+  var catalog=[
+    {cat:"Entradas",items:[
+      {n:"Corviche de Doña Elba",d:"La receta de la picantería original",p:3.50,e:"🫓"},
+      {n:"Caldo marino",d:"Para arrancar con todo",p:9.50,e:"🍲"},
+      {n:"Camarones apanados",d:"Dorados y crocantes",p:11.00,e:"🍤"}
+    ]},
+    {cat:"Ceviches",items:[
+      {n:"Ceviche mixto",d:"Camarón, concha, pulpo y pescado",p:12.00,e:"🦐"},
+      {n:"Ceviche de camarón",d:"Clásico costeño",p:10.50,e:"🦐"},
+      {n:"Ceviche de pescado y pulpo",d:"Fresco del día",p:11.50,e:"🐙"}
+    ]},
+    {cat:"Cazuelas y arroces",items:[
+      {n:"Cazuela de mariscos",d:"Camarón, pulpo y pescado",p:14.00,e:"🥘"},
+      {n:"Arroz marinero",d:"Camarón y cangrejo, esponjoso",p:13.50,e:"🍚"},
+      {n:"Sango de camarón y cangrejo",d:"Guiso espeso costeño",p:13.00,e:"🌽"}
+    ]},
+    {cat:"Especiales de la casa",items:[
+      {n:"Pulpo al aceite de oliva",d:"El de The 50 Best",p:16.00,e:"🐙"},
+      {n:"Pesca del día en crema de cangrejo",d:"Fresca, del muelle",p:15.00,e:"🐟"},
+      {n:"Risotto de mariscos",d:"Cremoso, con mariscos frescos",p:15.50,e:"🍚"}
+    ]}
+  ];
+  var allItems=[];catalog.forEach(function(c){c.items.forEach(function(it){allItems.push(it);});});
+  var gw={deuna:{label:"DeUna",color:"#00C389",em:"💚"},payphone:{label:"Payphone",color:"#3a2c8f",em:"📱"},datafast:{label:"Datafast",color:"#e2231a",em:"💳"}};
+  var levels=[{n:"Grumete",min:0},{n:"Marinero",min:250},{n:"Capitán",min:600}];
+  var cart={}, loc="norte", problema=false, method="deuna";
+  var basePts=210; // puntos previos del cliente (cliente frecuente)
+  var body=document.getElementById('body');
+
+  function el(h){var d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild;}
+  function down(){requestAnimationFrame(function(){body.scrollTop=body.scrollHeight;});}
+  function add(n){body.appendChild(n);down();return n;}
+  function clearOpts(){body.querySelectorAll('.opts').forEach(function(n){n.remove();});}
+  function inBub(h,s){return el('<div class="msg in"><div class="bub">'+(s?'<span class="sender">'+s+'</span>':'')+h+'</div></div>');}
+  function outBub(t){return el('<div class="msg out"><div class="bub">'+t+'</div></div>');}
+  function userSay(t){clearOpts();add(outBub(t));}
+  function pill(em,tx,cls){return el('<div class="pill '+cls+'"><span>'+em+'</span>'+tx+'</div>');}
+  function options(opts){var c=el('<div class="opts"></div>');opts.forEach(function(o){var b=document.createElement('button');b.className='opt';b.textContent=o.l;b.onclick=function(){userSay(o.say||o.l);go(o.n);};c.appendChild(b);});add(c);}
+  function bot(lines,opts,then,delay){var t=add(el('<div class="typing"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>'));setTimeout(function(){t.remove();lines.forEach(function(L){add(inBub(L.html,L.sender));});if(opts)options(opts);if(then)then();down();},delay||820);}
+  function setStep(n,t,s){document.getElementById('ctxNum').textContent=n;document.getElementById('ctxTitle').textContent=t;document.getElementById('ctxSub').textContent=s;}
+  function cartArr(){var a=[];allItems.forEach(function(it){var q=cart[it.n]||0;if(q>0)for(var i=0;i<q;i++)a.push(it);});return a;}
+  function subtotal(){var s=0;allItems.forEach(function(it){s+=(cart[it.n]||0)*it.p;});return s;}
+  function total(){return (subtotal()+1.80).toFixed(2);}
+  function earnedPts(){return Math.round(subtotal());}
+  function newTotalPts(){return basePts+earnedPts();}
+  function levelFor(p){var lv=levels[0];levels.forEach(function(l){if(p>=l.min)lv=l;});return lv;}
+
+  /* ---- VOICE NOTE START ---- */
+  function voiceNote(){
+    var bars='';for(var i=0;i<26;i++){bars+='<i style="height:'+(6+Math.round(Math.random()*16))+'px"></i>';}
+    var node=el('<div class="msg out"><div class="bub"><div class="voice">'+
+      '<div class="vplay">▶</div><div class="vwave">'+bars+'</div></div>'+
+      '<div class="vmeta"><span class="dur">0:07</span> · nota de voz</div></div></div>');
+    add(node);
+    var play=node.querySelector('.vplay'), waves=node.querySelectorAll('.vwave i'), played=false;
+    play.onclick=function(){
+      if(played)return;played=true;play.textContent='❚❚';
+      var k=0;var iv=setInterval(function(){ if(k<waves.length){waves[k].style.background='#3a8f6f';k++;} else {clearInterval(iv);play.textContent='▶';} },70);
+    };
+    // auto-advance: el agente "escucha" y responde
+    setStep(1,"Nota de voz recibida","IA transcribe e interpreta");
+    setTimeout(function(){
+      add(pill('🎙️','Transcribiendo audio del cliente…','stat'));
+      setTimeout(function(){
+        add(inBub('“Buenas, quiero algo rico para el almuerzo para llevar… ¿qué me recomiendan hoy?”','Transcripción · IA'));
+        setTimeout(recommend,900);
+      },1100);
+    },700);
+  }
+  function recommend(){
+    setStep(2,"Recomendación IA","Sugiere según intención");
+    bot([{html:'¡Un gusto, Andrés! 🦐 Para llevar y bien rico, hoy te recomiendo dos cosas: la <b>cazuela de mariscos</b> está espectacular y la <b>pesca del día</b> llegó fresquita del muelle.'},
+         {html:'Te abro la carta para que armes tu pedido a tu gusto 👇'}],
+        [{l:"Ver la carta y armar pedido",n:"open_menu"}]);
+  }
+
+  /* ---- CATALOG FLOW (cascada) ---- */
+  function openMenu(){
+    setStep(3,"Carta Jelou Shop","WhatsApp Flow · catálogo");
+    var sheet=document.getElementById('flowSheet'), inner=document.getElementById('flowSheetInner');
+    var cats=catalog.map(function(c){
+      var rows=c.items.map(function(it){
+        return '<div class="item" data-n="'+it.n+'"><div class="em">'+it.e+'</div>'+
+          '<div class="info"><b>'+it.n+'</b><span>'+it.d+'</span><span class="pr">$'+it.p.toFixed(2)+'</span></div>'+
+          '<div class="stepper"><button class="minus">−</button><span class="q">0</span><button class="plus">+</button></div></div>';
+      }).join('');
+      return '<div class="cat">'+c.cat+'</div>'+rows;
+    }).join('');
+    inner.innerHTML=
+      '<div class="sh-top"><div class="sh-grip"></div><div class="sh-h">🦐 Carta Marrecife <button class="x" id="menuX">✕</button></div>'+
+      '<div class="sh-sub">Catálogo Jelou Shop · arma tu pedido</div></div>'+
+      '<div class="sh-scroll">'+cats+'</div>'+
+      '<div class="sh-foot"><button class="bigbtn" id="menuGo" disabled>Tu pedido está vacío</button></div>';
+    var goBtn=inner.querySelector('#menuGo');
+    function refresh(){
+      inner.querySelectorAll('.item').forEach(function(row){
+        var n=row.getAttribute('data-n');row.querySelector('.q').textContent=cart[n]||0;
+      });
+      var arr=cartArr();
+      if(arr.length){goBtn.disabled=false;goBtn.textContent='Continuar · '+arr.length+' ítem(s) · $'+total();}
+      else{goBtn.disabled=true;goBtn.textContent='Tu pedido está vacío';}
+    }
+    inner.querySelectorAll('.item').forEach(function(row){
+      var n=row.getAttribute('data-n');
+      row.querySelector('.plus').onclick=function(){cart[n]=(cart[n]||0)+1;refresh();};
+      row.querySelector('.minus').onclick=function(){if(cart[n]>0)cart[n]--;refresh();};
+    });
+    inner.querySelector('#menuX').onclick=function(){sheet.classList.remove('up');};
+    goBtn.onclick=function(){sheet.classList.remove('up');setTimeout(openFlow,260);};
+    refresh();
+    sheet.classList.add('up');
+  }
+
+  function openFlow(){
+    var L=locals[loc];
+    var items=cartArr().reduce(function(acc,it){acc[it.n]=acc[it.n]||{it:it,q:0};acc[it.n].q++;return acc;},{});
+    var rows=Object.keys(items).map(function(k){return '<div class="crow"><span>'+items[k].q+'× '+k+'</span><span>$'+(items[k].q*items[k].it.p).toFixed(2)+'</span></div>';}).join('');
+    var pmHtml=Object.keys(gw).map(function(k){return '<div class="pm'+(k===method?' sel':'')+'" data-m="'+k+'"><div class="em">'+gw[k].em+'</div><b>'+gw[k].label+'</b></div>';}).join('');
+    var sheet=document.getElementById('flowSheet'), inner=document.getElementById('flowSheetInner');
+    inner.innerHTML=
+      '<div class="sh-top"><div class="sh-grip"></div><div class="sh-h">🔒 Confirmar pedido <button class="x" id="flowX">✕</button></div>'+
+      '<div class="sh-sub">Gestionado por Marrecife · WhatsApp Flow</div></div>'+
+      '<div class="sh-scroll">'+
+        '<div style="background:#f6f5ef;border-radius:12px;padding:11px 13px">'+rows+
+          '<div class="crow muted"><span>Envío</span><span>$1.80</span></div>'+
+          '<div class="crow tot"><span>Total</span><span>$'+total()+'</span></div></div>'+
+        '<div class="flabel">Entrega en</div><div class="ffield">'+L.cust+'</div>'+
+        '<div class="flabel">Teléfono</div><div class="ffield">+593 99 482 3344</div>'+
+        '<div class="flabel">Método de pago</div><div class="pmeths">'+pmHtml+'</div>'+
+      '</div>'+
+      '<div class="sh-foot"><button class="bigbtn" id="flowGo">Continuar al pago →</button>'+
+      '<div class="note">Pago seguro dentro de WhatsApp · sin salir del chat</div></div>';
+    inner.querySelectorAll('.pm').forEach(function(p){p.onclick=function(){method=p.getAttribute('data-m');inner.querySelectorAll('.pm').forEach(function(x){x.classList.remove('sel');});p.classList.add('sel');};});
+    inner.querySelector('#flowX').onclick=function(){sheet.classList.remove('up');};
+    inner.querySelector('#flowGo').onclick=function(){sheet.classList.remove('up');setTimeout(openPay,260);};
+    sheet.classList.add('up');
+    setStep(4,"Datos de entrega","WhatsApp Flow · checkout");
+  }
+
+  function openPay(){
+    setStep(5,"Cobro in-chat",gw[method].label+" · navegador seguro");
+    var g=gw[method], inner='';
+    var head='<div class="sh-top"><div class="sh-grip"></div></div><div class="sh-scroll">'+
+      '<div class="gw-top"><span style="color:#3b8f6f">🔒</span> pago.'+method+'.com · conexión segura</div>'+
+      '<div class="gw-brand" style="color:'+g.color+'">'+g.em+' '+g.label+'</div>'+
+      '<div class="gw-amt">$'+total()+'</div><div class="gw-for">Marrecife · Pedido #1043</div>';
+    if(method==='deuna'){
+      var sq='';for(var i=0;i<49;i++){sq+='<i class="'+(Math.random()>0.45?'':'o')+'"></i>';}
+      inner='<div class="qr">'+sq+'</div><div class="gw-wait">Escanea con tu app o confírmalo en<br><b>Banco Pichincha</b></div>';
+    } else if(method==='payphone'){
+      inner='<div class="flabel" style="text-align:center">Código de aprobación Payphone</div>'+
+        '<div class="gw-otp"><i>4</i><i>9</i><i>2</i><i>7</i></div><div class="gw-wait">Enviado por SMS a +593 99 ••• 3344</div>';
+    } else {
+      inner='<div class="gw-card"><div style="font-size:13px;opacity:.7">Tarjeta de crédito</div>'+
+        '<div class="n">•••• •••• •••• 4242</div><div class="b"><span>ANDRES MENDOZA</span><span>12/27</span></div></div>'+
+        '<div class="flabel" style="text-align:center">Verificación 3D Secure</div>'+
+        '<div class="gw-otp"><i>8</i><i>1</i><i>5</i><i>3</i></div><div class="gw-wait">Código enviado por tu banco</div>';
+    }
+    var foot='</div><div class="sh-foot"><button class="bigbtn" id="payGo" style="background:'+g.color+'">'+
+      (method==='deuna'?'Ya confirmé en mi banco':(method==='payphone'?'Pagar $'+total():'Validar y pagar'))+'</button></div>';
+    document.getElementById('paySheetInner').innerHTML=head+inner+foot;
+    document.getElementById('paySheet').classList.add('up');
+    document.getElementById('payGo').onclick=processPay;
+  }
+  function processPay(){
+    var inner=document.getElementById('paySheetInner');
+    inner.innerHTML='<div class="sh-top"><div class="sh-grip"></div></div><div class="sh-scroll"><div class="spin"></div><div class="gw-wait">Procesando pago con '+gw[method].label+'…</div></div>';
+    setTimeout(function(){
+      inner.innerHTML='<div class="sh-top"><div class="sh-grip"></div></div><div class="sh-scroll"><div style="text-align:center;padding:14px 0">'+
+        '<div style="font-size:46px">✅</div><div style="font-family:Fraunces,serif;font-size:22px;font-weight:600;margin:8px 0 4px">Pago aprobado</div>'+
+        '<div class="gw-wait">$'+total()+' · '+gw[method].label+'<br>Comprobante MRC-1043</div></div></div>'+
+        '<div class="sh-foot"><button class="bigbtn" id="payDone">Volver al chat</button></div>';
+      document.getElementById('payDone').onclick=function(){document.getElementById('paySheet').classList.remove('up');setTimeout(afterPay,260);};
+    },1500);
+  }
+  function afterPay(){
+    add(pill('✅','Pago aprobado · $'+total()+' ('+gw[method].label+') · MRC-1043','ok'));
+    setStep(6,"Pago confirmado","order_status actualizado");
+    bot([{html:'¡Gracias, Andrés! Pedido <b>#1043</b> pagado y confirmado. Y como en la casa, te va la cortesía: patacones y maduros con sal prieta 🫓.'}],null,startTracking);
+  }
+
+  function startTracking(){
+    setStep(7,"Despacho","Última milla Marrecife");
+    var card=add(el('<div class="msg in"><div class="track"><div class="track-h">🛵 Tu pedido de Marrecife</div>'+
+      '<div class="tstep on"><span class="tdot"></span> Confirmado</div>'+
+      '<div class="tstep"><span class="tdot"></span> En preparación</div>'+
+      '<div class="tstep"><span class="tdot"></span> Repartidor asignado · Luis M.</div>'+
+      '<div class="tstep"><span class="tdot"></span> En camino · llega ~25 min</div>'+
+      '<div class="tstep"><span class="tdot"></span> Entregado</div></div></div>'));
+    var steps=card.querySelectorAll('.tstep');
+    [1,2,3,4].forEach(function(s,i){setTimeout(function(){steps[s].classList.add('on');down();},(i+1)*1100);});
+    setTimeout(function(){setStep(8,"Entregado","Esperando feedback");go('feedback');},5400);
+  }
+
+  function pointsCard(){
+    var np=newTotalPts(), lv=levelFor(np), next=levels[levels.indexOf(lv)+1];
+    var pct = next ? Math.min(100,Math.round((np-lv.min)/(next.min-lv.min)*100)) : 100;
+    var note = next ? ('Te faltan '+(next.min-np)+' pts para nivel '+next.n) : '¡Eres nivel Capitán, lo máximo!';
+    var c=el('<div class="msg in"><div class="pts"><div class="pts-top">⭐ Club Marrecife</div>'+
+      '<div class="pts-num">'+np+' pts</div><div class="pts-lvl">Nivel '+lv.n+' · +'+earnedPts()+' pts por este pedido</div>'+
+      '<div class="pts-bar"><div class="pts-fill"></div></div><div class="pts-note">'+note+'</div></div></div>');
+    add(c);setTimeout(function(){c.querySelector('.pts-fill').style.width=pct+'%';},150);
+  }
+  function postPromo(){
+    var np=newTotalPts(), lv=levelFor(np), prevLv=levelFor(basePts);
+    var subiste = lv.n!==prevLv.n;
+    var promoTxt = subiste
+      ? '¡Subiste a nivel <b>'+lv.n+'</b>! 🎉 Pide otra vez antes del domingo y te llevas <b>envío gratis + postre de cortesía</b>.'
+      : 'Estás a poco del siguiente nivel. Pide esta semana y te regalamos el <b>envío</b> en tu próximo pedido.';
+    var c=el('<div class="msg in"><div class="lvl"><div class="lvl-h">🏅 Beneficio Club Marrecife</div>'+
+      '<div class="lvl-big">Nivel '+lv.n+'</div>'+
+      '<div class="lvl-sub">Acumulas 1 pt por cada $1 · Grumete → Marinero → Capitán</div>'+
+      '<div class="lvl-promo">'+promoTxt+'</div></div></div>');
+    add(c);
+  }
+
+  function summaryButton(){
+    var c=el('<div class="opts"><button class="opt" style="background:#0a574c;color:#fff">📊 Ver resumen del demo</button></div>');
+    c.querySelector('button').onclick=function(){c.remove();showOwner();};
+    add(c);
+  }
+
+  function go(id){switch(id){
+    case 'open_menu': bot([{html:"¡Listo! Aquí tienes la carta completa 🦐"}],null,function(){setTimeout(openMenu,420);});break;
+    case 'feedback':
+      bot([{html:"Andrés, ¿cómo llegó tu pedido? Tu opinión nos llega <b>directo a nosotros</b>, sin intermediarios."}],
+        [{l:"😋 Todo perfecto",n:"good"},{l:"😕 Hubo un problema",n:"bad"}]);break;
+    case 'good':
+      problema=false;setStep(9,"Fidelización","Club Marrecife · promo");
+      bot([{html:"¡Eso nos alegra el día, Andrés! Gracias por tu nota ⭐"}],null,function(){
+        pointsCard();
+        setTimeout(function(){bot([{html:"Mira en qué quedó tu Club Marrecife 👇"}],null,function(){postPromo();setTimeout(summaryButton,1200);});},900);
+      });break;
+    case 'bad':
+      bot([{html:"Lo siento mucho, Andrés. ¿Qué pasó con tu pedido?"}],
+        [{l:"Llegó frío",n:"recover"},{l:"Faltó un ítem",n:"recover"},{l:"Llegó regado",n:"recover"}]);break;
+    case 'recover':
+      problema=true;setStep(9,"Recuperación","Alerta al dueño · en vivo");
+      add(pill('🔔','Iván (dueño) fue notificado al instante','alert'));
+      bot([{html:'Andrés, soy <b>Iván Grain</b>, el dueño. Lamento de verdad lo que pasó. Te dejo un <b>postre de cortesía</b> para tu próximo pedido y lo reviso con mi equipo <b>ahora mismo</b>. ¿Te parece?',sender:"Iván · dueño de Marrecife"}],
+        [{l:"Gracias, Iván 🙏",n:"end_bad"}],null,1400);break;
+    case 'end_bad':
+      bot([{html:"Gracias por avisarnos directo a nosotros y no a una app. Por eso seguimos cerca de ti 🌊"}],null,function(){setTimeout(summaryButton,1200);});break;
+  }}
+
+  function showOwner(){
+    var L=locals[loc], arr=cartArr(), gusto=arr.length?arr[0].n:"—", np=newTotalPts(), lv=levelFor(np);
+    var res=problema
+      ? '<div class="od"><span class="l">Resultado</span><span class="v good">Reclamo resuelto por el dueño en 2 min</span></div><div class="od"><span class="l">Reseña evitada</span><span class="v good">Sí, antes de hacerse pública</span></div>'
+      : '<div class="od"><span class="l">Resultado</span><span class="v good">5★ · +'+earnedPts()+' pts · nivel '+lv.n+'</span></div><div class="od"><span class="l">Promo enviada</span><span class="v good">Recompra antes del domingo</span></div>';
+    document.getElementById('ownerData').innerHTML=
+      '<div class="od"><span class="l">Cliente</span><span class="v">Andrés Mendoza · +593 99 482 3344</span></div>'+
+      '<div class="od"><span class="l">Local</span><span class="v">'+L.name+'</span></div>'+
+      '<div class="od"><span class="l">Pedido</span><span class="v">$'+total()+' · '+gw[method].label+'</span></div>'+
+      '<div class="od"><span class="l">Su gusto</span><span class="v">'+gusto+'</span></div>'+
+      '<div class="od"><span class="l">Frecuencia</span><span class="v">3er pedido este mes</span></div>'+res;
+    document.getElementById('ownerPunch').innerHTML= problema
+      ? 'En Uber Eats o PedidosYa este reclamo se lo quedaba la app y tú ni te enterabas. <b>Aquí lo resolviste tú, en vivo, y no perdiste al cliente.</b>'
+      : 'Quién es, qué pidió por voz, cuánto gasta y a qué nivel del Club llegó: esa data antes se la quedaba la app. <b>Ahora es tuya, y la usas para que vuelva.</b>';
+    document.getElementById('owner').classList.add('up');
+  }
+
+  function startChat(){
+    var L=locals[loc];
+    document.getElementById('hsub').textContent=L.name+' · en línea';
+    bot([{html:'¡Hola! Bienvenido a <b>Marrecife</b> '+L.name+' 🦐 Soy el asistente de Iván Grain. Cuéntame qué se te antoja hoy.'}],null,function(){
+      setTimeout(voiceNote,700);
+    },480);
+  }
+  function reset(){
+    cart={};problema=false;method="deuna";
+    body.innerHTML='<div class="day">HOY</div>';
+    setStep(0,"Esperando inicio","El motor está listo");
+    ['owner','flowSheet','paySheet'].forEach(function(id){document.getElementById(id).classList.remove('up');});
+    document.getElementById('chat').style.display='none';
+    var sp=document.getElementById('splash');sp.classList.remove('hide');sp.style.display='block';
+  }
+
+  document.querySelectorAll('.loc').forEach(function(b){b.onclick=function(){
+    document.querySelectorAll('.loc').forEach(function(x){x.classList.remove('sel');});
+    b.classList.add('sel');loc=b.getAttribute('data-loc');};});
+  document.getElementById('startBtn').onclick=function(){
+    var sp=document.getElementById('splash');sp.classList.add('hide');
+    document.getElementById('chat').style.display='flex';
+    setTimeout(function(){sp.style.display='none';startChat();},380);};
+  document.getElementById('ctxBar').onclick=function(){
+    var c=document.getElementById('ctx');c.classList.toggle('open');
+    document.getElementById('ctxTog').textContent=c.classList.contains('open')?'▴':'▾';};
+  document.getElementById('resetBtn').onclick=reset;
+  document.getElementById('resetTop').onclick=reset;
+})();
+</script>
+</body>
+</html>
